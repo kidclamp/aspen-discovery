@@ -228,7 +228,7 @@ class Library extends DataObject {
 	public $novelistSettingId;
 	public $syndeticsSettingId;
 	public $allowAutomaticSearchReplacements;
-	public $allowAutomaticFaceting;
+	public $enableSearchInterpreter;
 
 	public /** @noinspection PhpUnused */
 		$worldCatUrl;
@@ -492,9 +492,12 @@ class Library extends DataObject {
 	// LIBKEY
 	public $libKeySettingId;
 
-	// Talpa /
+	// Talpa
 	public $enableTalpaSearch;
 	public $talpaSettingsId;
+
+	// Aspen Events
+	public $aspenEventsToInclude;
 
 	/** @noinspection PhpUnused */
 	public $allowUpdatingHolidaysFromILS;
@@ -691,16 +694,6 @@ class Library extends DataObject {
 		while ($compriseSetting->fetch()) {
 			$compriseSettings[$compriseSetting->id] = $compriseSetting->customerName;
 		}
-
-//		require_once ROOT_DIR . '/sys/ECommerce/ProPaySetting.php';
-//		$proPaySetting = new ProPaySetting();
-//		$proPaySetting->orderBy('name');
-//		$proPaySettings = [];
-//		$proPaySetting->find();
-//		$proPaySettings[-1] = 'none';
-//		while ($proPaySetting->fetch()) {
-//			$proPaySettings[$proPaySetting->id] = $proPaySetting->name;
-//		}
 
 		require_once ROOT_DIR . '/sys/ECommerce/PayPalSetting.php';
 		$payPalSetting = new PayPalSetting();
@@ -3102,11 +3095,11 @@ class Library extends DataObject {
 						'hideInLists' => true,
 						'default' => true,
 					],
-					'allowAutomaticFaceting' => [
-						'property' => 'allowAutomaticFaceting',
+					'enableSearchInterpreter' => [
+						'property' => 'enableSearchInterpreter',
 						'type' => 'checkbox',
-						'label' => 'Allow Facets to be applied to searches automatically',
-						'description' => "This allows facets to be automatically applied to Keyword Searches to better represent the context of a user's search.",
+						'label' => 'Enable Search Interpreter',
+						'description' => "This allows facets to be automatically applied to Keyword Searches to better interpret the context of a user's search.",
 						'hideInLists' => true,
 						'default' => false,
 					],
@@ -3388,6 +3381,27 @@ class Library extends DataObject {
 				],
 			],
 
+			//Event Display
+			'eventSection' => [
+				'property' => 'eventSection',
+				'type' => 'section',
+				'label' => 'Events',
+				'hideInLists' => true,
+				'properties' => [
+					'aspenEventsToInclude' => [
+						'property' => 'aspenEventsToInclude',
+						'type' => 'enum',
+						'label' => 'Aspen Events to Include',
+						'description' => 'Which events to include when searching this library',
+						'values' => [
+							'1' => 'All events at all locations',
+							'2' => "Events that occur at one of this library's locations",
+						],
+						'default' => '2',
+					]
+				]
+			],
+
 			// Full Record Display //
 			'fullRecordSection' => [
 				'property' => 'fullRecordSection',
@@ -3448,6 +3462,7 @@ class Library extends DataObject {
 							1 => 'Only for unavailable titles',
 							2 => 'For available and unavailable titles with holds',
 							3 => 'For available and unavailable titles with and without holds',
+							4 => 'Show Holdable Copies without Hold Counts'
 						],
 						'label' => 'Show Hold and Copy Counts',
 						'description' => 'Whether or not the hold count and copies counts should be visible for grouped works when summarizing formats.',
@@ -4656,6 +4671,9 @@ class Library extends DataObject {
 		if (!array_key_exists('Palace Project', $enabledModules)) {
 			unset($structure['palaceProjectSection']);
 		}
+		if (!array_key_exists('Events', $enabledModules)) {
+			unset($structure['eventSection']);
+		}
 		if (!$catalog || !$catalog->hasIlsConsentSupport()) {
 			unset($structure['dataProtectionRegulations']['properties']['ilsConsentEnabled']);
 		}
@@ -4683,7 +4701,6 @@ class Library extends DataObject {
 
 	static function hasCommunityEngagementEnabled(): bool {
 		global $enabledModules;
-		global $library;
 
 		if (array_key_exists('Community Engagement', $enabledModules)) {
 			return true;
@@ -5874,7 +5891,7 @@ class Library extends DataObject {
 		return $this->_materialsRequestFormats;
 	}
 
-	private $_locations = null;
+	protected $_locations = null;
 	/**
 	 * @return Location[]
 	 */

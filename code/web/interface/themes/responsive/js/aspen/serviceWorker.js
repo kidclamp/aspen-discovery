@@ -1,4 +1,4 @@
-//not bundled because we only want to include this if PWA is turned on
+//not bundled because we only want to include this if Aspen Mobile is turned on
 //importScripts("https://www.gstatic.com/firebasejs/12.1.0/firebase-messaging-sw.js");
 importScripts('https://www.gstatic.com/firebasejs/12.1.0/firebase-app-compat.js');
 importScripts('https://www.gstatic.com/firebasejs/12.1.0/firebase-messaging-compat.js');

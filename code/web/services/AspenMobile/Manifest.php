@@ -1,9 +1,9 @@
 <?php
 
 require_once ROOT_DIR . '/Action.php';
-require_once ROOT_DIR . '/sys/PWA/Setting.php';
+require_once ROOT_DIR . '/sys/AspenMobile/Setting.php';
 
-class PWA_Manifest extends Action {
+class AspenMobile_Manifest extends Action {
 
 	function launch() {
 		header('Content-type: application/json');
@@ -16,7 +16,7 @@ class PWA_Manifest extends Action {
 
 	function build_manifest()
 	{
-		$setting = new PWASetting();
+		$setting = new AspenMobileSetting();
 		$success = true;
 		if(!$setting->find(true))
 		{

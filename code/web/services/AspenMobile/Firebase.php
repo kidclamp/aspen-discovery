@@ -1,9 +1,9 @@
 <?php
 
 require_once ROOT_DIR . '/Action.php';
-require_once ROOT_DIR . '/sys/PWA/Setting.php';
+require_once ROOT_DIR . '/sys/AspenMobile/Setting.php';
 
-class PWA_Firebase extends Action {
+class AspenMobile_Firebase extends Action {
 
 	function launch() {
 		header('Cache-Control: no-cache, must-revalidate'); // HTTP/1.1

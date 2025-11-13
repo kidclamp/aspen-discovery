@@ -1,11 +1,11 @@
 <?php
 
 require_once ROOT_DIR . '/services/Admin/ObjectEditor.php';
-require_once ROOT_DIR . '/sys/PWA/Setting.php';
+require_once ROOT_DIR . '/sys/AspenMobile/Setting.php';
 
-class PWA_Settings extends ObjectEditor {
+class AspenMobile_Settings extends ObjectEditor {
 	function getObjectType(): string {
-		return 'PWASetting';
+		return 'AspenMobileSetting';
 	}
 
 	function getToolName(): string {
@@ -13,17 +13,17 @@ class PWA_Settings extends ObjectEditor {
 	}
 
 	function getModule(): string {
-		return 'PWA';
+		return 'AspenMobile';
 	}
 
 	function getPageTitle(): string {
-		return 'Progressive Web Application Settings';
+		return 'Aspen Mobile Settings';
 	}
 
 	function getAllObjects($page, $recordsPerPage): array {
 		$list = [];
 
-		$object = new PWASetting();
+		$object = new AspenMobileSetting();
 		$object->orderBy($this->getSort());
 		$this->applyFilters($object);
 		$object->limit(($page - 1) * $recordsPerPage, $recordsPerPage);
@@ -40,7 +40,7 @@ class PWA_Settings extends ObjectEditor {
 	}
 
 	function getObjectStructure($context = ''): array {
-		return PWASetting::getObjectStructure($context);
+		return AspenMobileSetting::getObjectStructure($context);
 	}
 
 	function getPrimaryKeyColumn(): string {
@@ -54,17 +54,17 @@ class PWA_Settings extends ObjectEditor {
 	function getBreadcrumbs(): array {
 		$breadcrumbs = [];
 		$breadcrumbs[] = new Breadcrumb('/Admin/Home', 'Administration Home');
-		$breadcrumbs[] = new Breadcrumb('/Admin/Home#pwa', 'PWA');
-		$breadcrumbs[] = new Breadcrumb('/PWA/Settings', 'PWA Settings');
+		$breadcrumbs[] = new Breadcrumb('/Admin/Home#aspen-mobile', 'Aspen Mobile');
+		$breadcrumbs[] = new Breadcrumb('/AspenMobile/Settings', 'Aspen Mobile Settings');
 		return $breadcrumbs;
 	}
 
 	function getActiveAdminSection(): string {
-		return 'pwa';
+		return 'aspenMobile';
 	}
 
 	function canView(): bool {
-		// TODO should we change this to a PWA specific Permission?
+		// TODO should we change this to a Aspen Mobile specific Permission?
 		return UserAccount::userHasPermission('Administer Aspen LiDA Settings');
 	}
 }

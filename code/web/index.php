@@ -1278,26 +1278,26 @@ function loadModuleActionId() {
 		//This happens if web builder is not fully installed, ignore the error.
 	}
 	try {
-		if (array_key_exists('PWA', $enabledModules))
+		if (array_key_exists('Aspen Mobile', $enabledModules))
 		{
 			if($requestURI == "/manifest.json") {
-				$_GET['module'] = "PWA";
+				$_GET['module'] = "AspenMobile";
 				$_GET['action'] = "Manifest";
-				$_REQUEST['module'] = "PWA";
+				$_REQUEST['module'] = "AspenMobile";
 				$_REQUEST['action'] = "Manifest";
 			}
 			else if($requestURI == "/.well-known/assetlinks.json")
 			{
-				$_GET['module'] = "PWA";
+				$_GET['module'] = "AspenMobile";
 				$_GET['action'] = "AssetLinks";
-				$_REQUEST['module'] = "PWA";
+				$_REQUEST['module'] = "AspenMobile";
 				$_REQUEST['action'] = "AssetLinks";
 			}
 			else if($requestURI == "/firebase-messaging-sw.js")
 			{
-				$_GET['module'] = "PWA";
+				$_GET['module'] = "AspenMobile";
 				$_GET['action'] = "Firebase";
-				$_REQUEST['module'] = "PWA";
+				$_REQUEST['module'] = "AspenMobile";
 				$_REQUEST['action'] = "Firebase";
 			}
 		}

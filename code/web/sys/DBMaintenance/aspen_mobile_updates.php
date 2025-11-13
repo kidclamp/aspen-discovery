@@ -1,24 +1,21 @@
 <?php
 /** @noinspection SqlResolve */
-function getPWAUpdates() {
+function getAspenMobileUpdates() {
 	return [
-		'create_pwa_module' => [
-			'title' => 'Create Progressive Web App Module',
-			'description' => 'Setup Progressive Web Application module',
+		'create_aspen_mobile_module' => [
+			'title' => 'Create Aspen Mobile Module',
+			'description' => 'Setup Aspen Mobile (Progressive Web Application) module',
 			'sql' => [
-				"INSERT INTO modules (name, indexName, backgroundProcess) VALUES ('PWA', '', '')",
+				"INSERT INTO modules (name, indexName, backgroundProcess) VALUES ('Aspen Mobile', '', '')",
 			],
 		],
-		'create_pwa_settings' => [
-			'title' => 'Create PWA Settings',
-			'description' => 'Create database table for progressive web app settings',
+		'create_aspen_mobile_settings' => [
+			'title' => 'Create Aspen Mobile Settings',
+			'description' => 'Create database table for Aspen Mobile settings',
 			'sql' => [
-				"CREATE TABLE `pwa_settings` (
+				"CREATE TABLE `aspen_mobile_settings` (
 					`id` int(11) NOT NULL AUTO_INCREMENT PRIMARY KEY,
 					`name` varchar(50) NOT NULL,
-					`autoRotateCard` tinyint(1) DEFAULT 0,
-					`enableSelfRegistration` tinyint(4) DEFAULT 0,
-					`showMoreInfoBtn` tinyint(1) DEFAULT 1,
 					`manifestID` varchar(50) NOT NULL,
 					`startURL`  varchar(50) DEFAULT '/',
 					`slug`  varchar(50) NOT NULL,

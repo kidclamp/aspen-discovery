@@ -398,8 +398,8 @@ class SystemAPI extends AbstractAPI {
 		$communityEngagementUpdates = getCommunityEngagementUpdates();
 		require_once ROOT_DIR . '/sys/DBMaintenance/talpa_updates.php';
 		$talpaUpdates = getTalpaUpdates();
-		require_once ROOT_DIR . '/sys/DBMaintenance/pwa_updates.php';
-		$pwaUpdates = getPWAUpdates();
+		require_once ROOT_DIR . '/sys/DBMaintenance/aspen_mobile_updates.php';
+		$aspenMobileUpdates = getAspenMobileUpdates();
 		
 		$baseUpdates = array_merge($library_location_updates, 
 			$summonUpdates, 
@@ -408,7 +408,7 @@ class SystemAPI extends AbstractAPI {
 			$communityEngagementUpdates, 
 			$talpaUpdates, 
 			$heycentricUpdates,
-			$pwaUpdates
+			$aspenMobileUpdates
 		);
 
 		//Get version updates
@@ -1231,8 +1231,8 @@ class SystemAPI extends AbstractAPI {
 	}
 
 	function getFirebaseSettings() {
-		require_once ROOT_DIR . '/sys/PWA/Setting.php';
-		$settings = new PWASetting();
+		require_once ROOT_DIR . '/sys/AspenMovile/Setting.php';
+		$settings = new AspenMobileSetting();
 		if($settings->find(true))
 		{
 			return [

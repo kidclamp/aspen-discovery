@@ -6503,3 +6503,15 @@ function modifiedEmpty($var): bool {
 	// specified values of zero will not be considered empty
 	return empty($var) && $var !== 0 && $var !== '0';
 }
+
+public function sendPushNotification($body, $notificationType)
+{
+	$notificationToken = new UserNotificationToken();
+	$notificationToken->userId = $this->id;
+	$notificationToken->find();
+	while ($notificationToken->fetch()) {
+		$body['to'] = $notificationToken->pushToken;
+		$expoNotification = new ExpoNotification();
+		$expoNotification->sendExpoPushNotification($body, $notificationToken->pushToken, $this->id, 'linked_account');
+	}
+}

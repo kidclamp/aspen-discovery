@@ -30,6 +30,13 @@ function getAspenMobileUpdates() {
 					`vapidKey` varchar(100) NOT NULL
 				  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;"
 			]
+			],
+		'alter_user_notification_token' => [
+			'title' => 'User Notification Token Update',
+			'description' => 'Adding tokenType field to user notification Token',
+			'sql' => [
+				"ALTER TABLE user_notification_tokens ADD column `tokenType` varchar(16) DEFAULT 'expo'",
+			],
 		]
 	];
 }

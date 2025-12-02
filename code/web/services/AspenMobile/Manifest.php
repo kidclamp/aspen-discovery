@@ -18,6 +18,8 @@ class AspenMobile_Manifest extends Action {
 	{
 		$setting = new AspenMobileSetting();
 		$success = true;
+		//TODO we should return an error code instead of 200
+		// if we have no settings
 		if(!$setting->find(true))
 		{
 			return ['success' => false,'message'=>'settings not found'];

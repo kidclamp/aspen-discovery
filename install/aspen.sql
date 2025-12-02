@@ -6705,6 +6705,7 @@ CREATE TABLE `user_notification_tokens` (
   `notifyCustom` tinyint(1) DEFAULT 0,
   `notifyAccount` tinyint(1) DEFAULT 0,
   `onboardAppNotifications` tinyint(1) DEFAULT 1,
+  `tokenType` varchar(16) DEFAULT 'expo',
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 DROP TABLE IF EXISTS user_notifications;

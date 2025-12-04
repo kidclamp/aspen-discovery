@@ -2504,12 +2504,12 @@ class User extends DataObject {
 			} else {
 				$accountProfileSource = '';
 			}
-//			$accountProfileForSource = new AccountProfile();
-//			$accountProfileForSource->recordSource = $recordSource;
-//			$accountProfileSource = '';
-//			if ($accountProfileForSource->find(true)) {
-//				$accountProfileSource = $accountProfileForSource->name;
-//			}
+			//$accountProfileForSource = new AccountProfile();
+			//$accountProfileForSource->recordSource = $recordSource;
+			//$accountProfileSource = '';
+			//if ($accountProfileForSource->find(true)) {
+			//	$accountProfileSource = $accountProfileForSource->name;
+			//}
 			foreach ($linkedUsers as $linkedUser) {
 				if ($accountProfileSource == $linkedUser->source) {
 					$linkedUserLocation = new Location();
@@ -2949,10 +2949,10 @@ class User extends DataObject {
 						}
 					} elseif ($holdType == 'cloud_library') {
 						//Cloud library holds cannot be frozen
-//						require_once ROOT_DIR . '/Drivers/CloudLibraryDriver.php';
-//						$driver = new CloudLibraryDriver();
-//						$tmpResult = $driver->thawHold($user, $recordId);
-//						if($tmpResult['success']){$success++;}
+						// require_once ROOT_DIR . '/Drivers/CloudLibraryDriver.php';
+						// $driver = new CloudLibraryDriver();
+						// $tmpResult = $driver->thawHold($user, $recordId);
+						// if($tmpResult['success']){$success++;}
 					} else {
 						$failed++;
 						//$tmpResult['message'] = '<div class="alert alert-warning">Hold not available</div>';
@@ -6497,21 +6497,31 @@ class User extends DataObject {
 
 		$this->update();
 	}
+	public function sendPushNotification($body, $notificationType)
+	{
+		$notificationToken = new UserNotificationToken();
+		$notificationToken->userId = $this->id;
+		$notificationToken->find();
+		while ($notificationToken->fetch()) {
+			$body['to'] = $notificationToken->pushToken;
+			if(strcasecmp($notificationToken->tokenType, "expo") == 0)
+			{
+				$expoNotification = new ExpoNotification();
+				$expoNotification->sendExpoPushNotification($body, $notificationToken->pushToken, $this->id, $notificationType);
+			} else if (strcasecmp($notificationToken->tokenType, "firebase") == 0)
+			{
+				$fireBaseNotification = new FirebaseNotification();
+				$fireBaseNotification->sendPushNotification($body, $notificationToken->pushToken, $this->id, $notificationType);
+			} else 
+			{
+				global $logger;
+				$logger->log('Error sending unsupported notification type: ' . $notificationType, Logger::LOG_ERROR);
+			}
+		}
+	}
 }
 
 function modifiedEmpty($var): bool {
 	// specified values of zero will not be considered empty
 	return empty($var) && $var !== 0 && $var !== '0';
-}
-
-public function sendPushNotification($body, $notificationType)
-{
-	$notificationToken = new UserNotificationToken();
-	$notificationToken->userId = $this->id;
-	$notificationToken->find();
-	while ($notificationToken->fetch()) {
-		$body['to'] = $notificationToken->pushToken;
-		$expoNotification = new ExpoNotification();
-		$expoNotification->sendExpoPushNotification($body, $notificationToken->pushToken, $this->id, 'linked_account');
-	}
 }

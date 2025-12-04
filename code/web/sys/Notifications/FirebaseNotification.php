@@ -1,9 +1,26 @@
-<?
+<?php
+require_once ROOT_DIR . '/sys/Account/UserNotification.php';
+require_once ROOT_DIR . '/sys/Account/UserNotificationToken.php';
+require_once ROOT_DIR . '/sys/CurlWrapper.php';
 class FirebaseNotification extends DataObject {
 
     public function sendPushNotification($body, $devicetoken, $userId, $notificationType) : void {
 
     }
+	public function sendTestPushNotification($title, $body, $devicetoken) : array
+	{
+		return [];
+	}
+
+	public function getNotificationReceipt($reciept) : void
+	{
+
+	}
+
+	public function getTestNotificationReceipt($reciept) : array
+	{
+		return [];
+	}
 
     function sendFCMessage($accessToken, $projectId, $deviceToken)
 	{

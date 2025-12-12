@@ -27,6 +27,8 @@ fetch("/API/SystemAPI?method=getFirebaseSettings").then(function (response) {
 				Notification.requestPermission().then((permission) => {
 					if (permission === 'granted') {
 					  console.log('Notification permission granted.');
+					  // TODO change this to use UserAPI savePushNotification instead
+					  // how do we get the device?
 					  fetch("/API/SystemAPI?method=saveFirebaseToken&token="+currentToken);
 					}
 				  });

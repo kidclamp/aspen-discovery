@@ -42,7 +42,7 @@ class AspenMobileSetting extends DataObject {
 				'property' => 'manifestID',
 				'type' => 'text',
 				'label' => 'Manifest ID',
-				'description' => 'the ID to be displayed in the manifest.json',
+				'description' => 'A Unique identifier for your web application: https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Manifest/Reference/id',
 				'maxLength' => 50,
 				'required' => true,
 			],
@@ -75,7 +75,7 @@ class AspenMobileSetting extends DataObject {
 				'property' => 'firebaseAPIKey',
 				'type' => 'text',
 				'label' => 'Firebase API Key',
-				'description' => 'description here',
+				'description' => 'API key generated from within Firebase. (withing your firebase project on google cloud > APIs & Services > Credentials',
 				'maxLength' => 50,
 				'required' => true,
 			],
@@ -86,7 +86,6 @@ class AspenMobileSetting extends DataObject {
 				'description' => 'description here',
 				'maxLength' => 50,
 				'required' => true,
-
 			],
 			'firebaseProjectID' => [
 				'property' => 'firebaseProjectID',
@@ -110,7 +109,7 @@ class AspenMobileSetting extends DataObject {
 				'property' => 'firebaseMessagingSenderID',
 				'type' => 'text',
 				'label' => 'Firebase Messaging Sender ID',
-				'description' => 'description here',
+				'description' => 'Sender ID in the Cloud Messaging tab of your Firebase Project. Should be the same as the Project Number.',
 				'maxLength' => 50,
 				'required' => true,
 

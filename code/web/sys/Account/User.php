@@ -5678,6 +5678,7 @@ class User extends DataObject {
 		$tokens = [];
 		$obj = new UserNotificationToken();
 		$obj->userId = $this->id;
+		$obj->tokenType = $_REQUEST['tokenType'] ?? "expo";
 		$obj->find();
 		while ($obj->fetch()) {
 			$tokens[$obj->deviceModel] = $obj->pushToken;

@@ -24,7 +24,7 @@
 				</div>
 				<div class="col-xs-2">
 					<input type="button" class="btn btn-info btn-block" value="Find Devices"
-					       onclick="return AspenDiscovery.Admin.getNotificationDevicesForUser();">
+					       onclick="return AspenDiscovery.Admin.getNotificationDevicesForUser('firebase');">
 
 				</div>
 				<div id="patronDevices" class="col-xs-12" style="margin-top: 1em"></div>

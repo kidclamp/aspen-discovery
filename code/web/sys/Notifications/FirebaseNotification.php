@@ -5,20 +5,22 @@ require_once ROOT_DIR . '/sys/CurlWrapper.php';
 class FirebaseNotification extends DataObject {
 
     public function sendPushNotification($body, $devicetoken, $userId, $notificationType) : void {
-
+		die("sendPushNotification not implemented yet");
     }
 	public function sendTestPushNotification($title, $body, $devicetoken) : array
 	{
+		die("sendTestPushNotification not implemented yet");
 		return [];
 	}
 
 	public function getNotificationReceipt($reciept) : void
 	{
-
+		die("getNotificationReceipt not implemented yet");
 	}
 
-	public function getTestNotificationReceipt($reciept) : array
+	public function getTestPushNotificationReceipt($reciept) : array
 	{
+		die("getTestPushNotificationReceipt not implemented yet");
 		return [];
 	}
 

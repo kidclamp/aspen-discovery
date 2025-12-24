@@ -1,7 +1,7 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js';
 import { getMessaging } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-messaging-sw.js";
 import { getToken } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-messaging.js";
-//import { create } from 'apisauce';
+//import '../lib/apisauce.min.js';
 
 fetch("/API/SystemAPI?method=getFirebaseSettings").then(function (response) {
 	return response.json();
@@ -19,6 +19,7 @@ fetch("/API/SystemAPI?method=getFirebaseSettings").then(function (response) {
 		const messaging = getMessaging(app);
 		console.log(messaging);
 		getToken(messaging, {vapidKey: firebaseConfig['vapidKey']}).then((currentToken) => {
+			console.log(currentToken);
 			if (currentToken) {
 				// TODO send the token to your server and update the UI if necessary
 				//https://firebase.google.com/docs/cloud-messaging/js/first-message#web
@@ -28,8 +29,28 @@ fetch("/API/SystemAPI?method=getFirebaseSettings").then(function (response) {
 					if (permission === 'granted') {
 					  console.log('Notification permission granted.');
 					  // TODO change this to use UserAPI savePushNotification instead
+					  //saveNotificationPushToken
 					  // how do we get the device?
-					  fetch("/API/SystemAPI?method=saveFirebaseToken&token="+currentToken);
+					  //const credentials = btoa(`23529000035676:1q1q!Q!Q`);
+					  const credentials = btoa(`scrawnymoon:chillydragon`);
+					  console.log(credentials);
+					  const postData = {
+						"username": "23529000035676",
+						"password": "1q1q!Q!Q",
+						"pushToken": currentToken,
+						"deviceModel": "firebase test",
+						"tokenType": "firebase"
+					  }
+					 
+					  fetch("/API/UserAPI?method=saveNotificationPushToken", {
+						method: "POST",
+						headers: {
+							'Authorization' : "Basic " + credentials,
+							//"Content-Type" : "application/json",
+							'Cache-Control' : 'no-cache'
+						},
+						body: new URLSearchParams(postData)
+					  });
 					}
 				  });
 			} else {

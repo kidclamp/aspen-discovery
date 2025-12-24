@@ -1231,7 +1231,7 @@ class SystemAPI extends AbstractAPI {
 	}
 
 	function getFirebaseSettings() {
-		require_once ROOT_DIR . '/sys/AspenMovile/Setting.php';
+		require_once ROOT_DIR . '/sys/AspenMobile/Setting.php';
 		$settings = new AspenMobileSetting();
 		if($settings->find(true))
 		{

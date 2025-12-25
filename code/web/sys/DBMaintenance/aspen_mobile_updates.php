@@ -27,7 +27,8 @@ function getAspenMobileUpdates() {
 					`firebaseMessagingSenderID` varchar(50) NOT NULL,
 					`firebaseAppID` varchar(50) NOT NULL,
 					`firebaseMeasurementID` varchar(50) NOT NULL,
-					`vapidKey` varchar(100) NOT NULL
+					`vapidKey` varchar(100) NOT NULL,
+					`serviceAccount` varchar(5000) NOT NULL,
 				  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;"
 			]
 			],

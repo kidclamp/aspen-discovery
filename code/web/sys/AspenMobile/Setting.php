@@ -19,8 +19,13 @@ class AspenMobileSetting extends DataObject {
 	public $firebaseAppID;
 	public $firebaseMeasurementID;
 	public $vapidKey;
+	public $serviceAccount;
 
 	private $_libraries;
+
+	function getEncryptedFieldNames(): array {
+		return ['serviceAccount'];
+	}
 
 	static function getObjectStructure($context = ''): array {
 		$structure = [
@@ -141,6 +146,14 @@ class AspenMobileSetting extends DataObject {
 				'maxLength' => 100,
 				'required' => true,
 
+			],
+			'serviceAccount' => [
+				'property' => 'serviceAccount',
+				'type' => 'text',
+				'label' => 'Service Account',
+				'description' => 'Contents of your Service Account json file from firebase. Service Accounts > Generate new private key > copy contents of the downloaded file into this field.',
+				'maxLength' => 5000,
+				'required' => true,
 			]
 		];
 
@@ -158,6 +171,10 @@ class AspenMobileSetting extends DataObject {
 			'measurementId' => $this->firebaseMeasurementID,
 			'vapidKey' => $this->vapidKey
 		];
+	}
+
+	function getServiceAccount() {
+		return json_decode($this->serviceAccount, true);
 	}
 }
 ?>

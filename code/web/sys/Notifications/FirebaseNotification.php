@@ -2,12 +2,13 @@
 require_once ROOT_DIR . '/sys/Account/UserNotification.php';
 require_once ROOT_DIR . '/sys/Account/UserNotificationToken.php';
 require_once ROOT_DIR . '/sys/CurlWrapper.php';
+require_once ROOT_DIR . '/sys/AspenMobile/Setting.php';
 class FirebaseNotification extends DataObject {
 
     public function sendPushNotification($body, $devicetoken, $userId, $notificationType) : void {
 		die("sendPushNotification not implemented yet");
     }
-	public function sendTestPushNotification($title, $body, $devicetoken) : array
+	public function sendTestPushNotification($title, $body, $deviceToken) : array
 	{
 		// TODO test this with the notification testing tool
 		$settings = new AspenMobileSetting();
@@ -15,10 +16,13 @@ class FirebaseNotification extends DataObject {
 		{
 			$serviceAccount = $settings->getServiceAccount();
 			//get serviceAccount from settings then use that to get account token
-			$accessToken = getAccessToken($serviceAccount);
+			$accessToken = $this->getAccessToken($serviceAccount);
 			//get projectId from setting
 			$projectId = $settings->firebaseProjectID;
-			return sendFCMessage($title, $body, $accessToken, $projectId, $deviceToken);
+			$response = $this->sendFCMessage($title, $body, $accessToken, $projectId, $deviceToken);
+			//ExternalRequestLogEntry::logRequest('FirebaseTestPushNotification.Send', 'POST', $url, $this->expoCurlWrapper->getHeaders(), json_encode($notificationBody), $this->expoCurlWrapper->getResponseCode(), $response, []);
+			return $response;
+			//return json_decode($response, true);
 			//return [];
 		} else {
 			// TODO message about missing settings
@@ -100,7 +104,7 @@ class FirebaseNotification extends DataObject {
     function sendFCMessage($title, $body, $accessToken, $projectId, $deviceToken)
 	{
         // TODO replace aspen-pwa-test with a project 
-		$url = "https://fcm.googleapis.com/v1/projects/$projectId/messages:send";
+		$url = "https://fcm.googleapis.com/v1/projects/{$projectId}/messages:send";
 		$message = [
 			'message' => [
 				'token' => $deviceToken,

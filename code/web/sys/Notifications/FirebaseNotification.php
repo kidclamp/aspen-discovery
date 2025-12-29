@@ -5,12 +5,11 @@ require_once ROOT_DIR . '/sys/CurlWrapper.php';
 require_once ROOT_DIR . '/sys/AspenMobile/Setting.php';
 class FirebaseNotification extends DataObject {
 
-    public function sendPushNotification($body, $devicetoken, $userId, $notificationType) : void {
+    public function sendPushNotification($message, $devicetoken, $userId, $notificationType) : void {
 		die("sendPushNotification not implemented yet");
     }
 	public function sendTestPushNotification($title, $body, $deviceToken) : array
 	{
-		// TODO test this with the notification testing tool
 		$settings = new AspenMobileSetting();
 		if($settings->find(true))
 		{
@@ -20,6 +19,7 @@ class FirebaseNotification extends DataObject {
 			//get projectId from setting
 			$projectId = $settings->firebaseProjectID;
 			$response = $this->sendFCMessage($title, $body, $accessToken, $projectId, $deviceToken);
+			// TODO log the request
 			//ExternalRequestLogEntry::logRequest('FirebaseTestPushNotification.Send', 'POST', $url, $this->expoCurlWrapper->getHeaders(), json_encode($notificationBody), $this->expoCurlWrapper->getResponseCode(), $response, []);
 			return $response;
 			//return json_decode($response, true);
@@ -101,36 +101,46 @@ class FirebaseNotification extends DataObject {
 		return $data['access_token'];
 	}
 
-    function sendFCMessage($title, $body, $accessToken, $projectId, $deviceToken)
+    function sendFCMessage($title, $body, $deviceToken)
 	{
-        // TODO replace aspen-pwa-test with a project 
-		$url = "https://fcm.googleapis.com/v1/projects/{$projectId}/messages:send";
-		$message = [
-			'message' => [
-				'token' => $deviceToken,
-				'notification' => [
-					"title" => $title,
-					"body" => $body
+        $settings = new AspenMobileSetting();
+		if($settings->find(true))
+		{
+			$serviceAccount = $settings->getServiceAccount();
+			//get serviceAccount from settings then use that to get account token
+			$accessToken = $this->getAccessToken($serviceAccount);
+			//get projectId from setting
+			$projectId = $settings->firebaseProjectID;
+			$url = "https://fcm.googleapis.com/v1/projects/{$projectId}/messages:send";
+			$message = [
+				'message' => [
+					'token' => $deviceToken,
+					'notification' => [
+						"title" => $title,
+						"body" => $body
+					]
 				]
-			]
-		];
+			];
 
-		$ch = curl_init();
-		curl_setopt_array($ch, [
-			CURLOPT_URL => $url,
-			CURLOPT_RETURNTRANSFER => true,
-			CURLOPT_POST => true,
-			CURLOPT_POSTFIELDS => json_encode($message),
-			CURLOPT_HTTPHEADER => [
-				'Authorization: Bearer ' . $accessToken,
-				'Content-Type: application/json'
-			]
-		]);
+			$ch = curl_init();
+			curl_setopt_array($ch, [
+				CURLOPT_URL => $url,
+				CURLOPT_RETURNTRANSFER => true,
+				CURLOPT_POST => true,
+				CURLOPT_POSTFIELDS => json_encode($message),
+				CURLOPT_HTTPHEADER => [
+					'Authorization: Bearer ' . $accessToken,
+					'Content-Type: application/json'
+				]
+			]);
 
-		$response = curl_exec($ch);
-		$httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-		curl_close($ch);
+			$response = curl_exec($ch);
+			$httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+			curl_close($ch);
 
-		return json_decode($response, true);
+			return json_decode($response, true);
+		} else {
+			return [];
+		}
 	}
 }

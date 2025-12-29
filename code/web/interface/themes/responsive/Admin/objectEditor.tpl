@@ -5,6 +5,13 @@
 		{$updateMessage}
 	</div>
 {/if}
+{if !empty($isRecordLocked) && !$userCanChangeRecordLocks}
+	{if $canCopy}
+		<div class="alert alert-warning">{translate text="This is a restricted page which you can view but not edit. You may make copies to use it for your library." isAdminFacing=true}</div>
+	{else}
+		<div class="alert alert-warning">{translate text="This is a restricted page which you can view but not edit." isAdminFacing=true}</div>
+	{/if}
+{/if}
 {strip}
 	<div class="col-xs-12">
 		<div class="row">
@@ -51,8 +58,17 @@
 						<a class="btn btn-default" href='/{$module}/{$toolName}?sourceId={$id}&amp;objectAction=shareForm'><i class="fas fa-file-upload" role="presentation"></i> {translate text="Share with Community" isAdminFacing=true}</a>
 					{/if}
 				</div>
+				<div class="btn-group">
+					{if !empty($id) && $hasRecordLocking && $userCanChangeRecordLocks}
+						{if !empty($isRecordLocked)}
+							<a class="btn btn-default" href='/{$module}/{$toolName}?id={$id}&amp;objectAction=unlockRecord'><i class="fas fa-lock" role="presentation"></i> {translate text="Unlock" isAdminFacing=true}</a>
+						{else}
+							<a class="btn btn-default" href='/{$module}/{$toolName}?id={$id}&amp;objectAction=lockRecord'><i class="fas fa-lock-open" role="presentation"></i> {translate text="Lock" isAdminFacing=true}</a>
+						{/if}
+					{/if}
+				</div>
 				<div class="btn-group" role="group">
-					{if !empty($id) && $id > 0 && $canDelete && $object->canActiveUserDelete()}<a class="btn btn-danger" href="#" onclick="AspenDiscovery.confirm('Delete {$objectType} #{$id}', '{translate text='Are you sure you want to delete %1% with ID %2%?' 1=$objectType 2=$id inAttribute=true isAdminFacing=true}', '{translate text='Delete' isAdminFacing=true inAttribute=true}', '{translate text='Cancel' isAdminFacing=true inAttribute=true}', true, 'window.location.href=&quot;/{$module}/{$toolName}?id={$id}&objectAction=delete&quot;', 'btn-danger'); return false;"><i class="fas fa-trash" role="presentation"></i> {translate text="Delete" isAdminFacing=true}</a>{/if}
+					{if !empty($id) && $id > 0 && $canDelete && $object->canActiveUserDelete() && (empty($isRecordLocked) || $userCanChangeRecordLocks)}<a class="btn btn-danger" href="#" onclick="AspenDiscovery.confirm('Delete {$objectType} #{$id}', '{translate text='Are you sure you want to delete %1% with ID %2%?' 1=$objectType 2=$id inAttribute=true isAdminFacing=true}', '{translate text='Delete' isAdminFacing=true inAttribute=true}', '{translate text='Cancel' isAdminFacing=true inAttribute=true}', true, 'window.location.href=&quot;/{$module}/{$toolName}?id={$id}&objectAction=delete&quot;', 'btn-danger'); return false;"><i class="fas fa-trash" role="presentation"></i> {translate text="Delete" isAdminFacing=true}</a>{/if}
 				</div>
 			</div>
 		</div>

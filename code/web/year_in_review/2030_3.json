@@ -1,0 +1,197 @@
+{
+  "slides": [
+    {
+      "title": "A Year in Checkouts",
+      "background" : "perennial_3_1.gif",
+      "overlay_text" : []
+    },
+    {
+      "title": "Your Borrower Experience Points",
+      "background" : "perennial_3_2.gif",
+      "overlay_text" : [
+        {
+          "text": "You checked out {totalCheckouts} titles.",
+          "left": "25px",
+          "top": "450px",
+          "width": "80%",
+          "height": "20%",
+          "color" : "black",
+          "font_size": "2em",
+          "align": "center"
+        },
+        {
+          "text": "And saved {yearlyCostSavings}!",
+          "left": "25px",
+          "top": "525px",
+          "width": "80%",
+          "height": "20%",
+          "color" : "black",
+          "font_size": "2em",
+          "align": "center"
+        }
+      ]
+    },
+    {
+      "title": "Your Borrower Experience Points",
+      "background" : "perennial_3_2.gif",
+      "overlay_text" : [
+        {
+          "text": "You checked out {totalCheckouts} titles.",
+          "left": "25px",
+          "top": "455px",
+          "width": "80%",
+          "height": "20%",
+          "color" : "black",
+          "font_size": "2.6em",
+          "align": "center"
+        }
+      ]
+    },
+    {
+      "title": "Your Hot Month",
+      "background" : "perennial_3_3.gif",
+      "overlay_text" : [
+        {
+          "text": "In {topMonth}, you borrowed the most from the library.",
+          "left": "22%",
+          "top": "60%",
+          "width": "65%",
+          "height": "30%",
+          "color" : "green",
+          "font_size": "2.5em",
+          "align": "left"
+        }
+      ]
+    },
+    {
+      "title": "Your Hot Month",
+      "background" : "perennial_3_3.gif",
+      "overlay_text" : [
+        {
+          "text": "You were a steady user of the library this year with a checkout average of {averageCheckouts} per month.",
+          "left": "22%",
+          "top": "60%",
+          "width": "65%",
+          "height": "30%",
+          "color" : "green",
+          "font_size": "2.5em",
+          "align": "left"
+        }
+      ]
+    },
+    {
+      "title": "Top Formats",
+      "background" : "perennial_3_4.gif",
+      "overlay_text" : [
+        {
+          "text": "{topFormat1}",
+          "left": "22%",
+          "top": "445px",
+          "width": "70%",
+          "height": "20%",
+          "color" : "black",
+          "font_size": "2.5em",
+          "align": "left"
+        },
+        {
+          "text": "{topFormat2}",
+          "left": "22%",
+          "top": "590px",
+          "width": "70%",
+          "height": "20%",
+          "color" : "black",
+          "font_size": "2.5em",
+          "align": "left"
+        },
+        {
+          "text": "{topFormat3}",
+          "left": "22%",
+          "top": "730px",
+          "width": "70%",
+          "height": "20%",
+          "color" : "black",
+          "font_size": "2.5em",
+          "align": "left"
+        }
+      ]
+    },
+    {
+      "title": "Favorite Genres",
+      "background" : "perennial_3_5.gif",
+      "overlay_text" : [
+        {
+          "text": "{topGenres}",
+          "left": "10%",
+          "top": "375px",
+          "width": "80%",
+          "height": "30%",
+          "color" : "black",
+          "font_size": "2.2em",
+          "align": "center"
+        }
+      ]
+    },
+    {
+      "title": "Author You Couldn't Put Down",
+      "background" : "perennial_3_6.gif",
+      "overlay_text" : [
+        {
+          "text": "You checked out multiple titles by {topAuthor}.",
+          "left": "200px",
+          "top": "400px",
+          "width": "60%",
+          "height": "30%",
+          "color" : "green",
+          "font_size": "2em",
+          "align": "center"
+        }
+      ]
+    },
+    {
+      "title": "Top Series",
+      "background" : "perennial_3_7.gif",
+      "overlay_text" : [
+        {
+          "text": "{topSeries}",
+          "left": "100px",
+          "top": "300px",
+          "width": "40%",
+          "height": "35%",
+          "color" : "green",
+          "font_size": "2.25em",
+          "align": "center"
+        }
+      ]
+    },
+    {
+      "title": "Your Forecast for Next Year",
+      "background" : "perennial_3_8.gif",
+      "overlay_text" : [],
+      "overlay_images" : [
+        {
+          "source": "recommendation_0",
+          "left" : "125px",
+          "top" : "500px",
+          "width": "175px"
+        },
+        {
+          "source": "recommendation_1",
+          "left" : "325px",
+          "top" : "500px",
+          "width": "175px"
+        },
+        {
+          "source": "recommendation_2",
+          "left" : "525px",
+          "top" : "500px",
+          "width": "175px"
+        }
+      ]
+    },
+    {
+      "title": "Thank you for using the library!",
+      "background" : "perennial_3_9.gif",
+      "overlay_text" : []
+    }
+  ]
+}

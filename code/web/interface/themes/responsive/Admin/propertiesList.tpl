@@ -88,6 +88,9 @@
 					{if $canCompare || $canBatchUpdate || $canExportToCSV || $canBatchDelete}
 						<th>{translate text='Select' isAdminFacing=true}</th>
 					{/if}
+					{if $hasRecordLocking && count($lockedRecords) > 0}
+						<th>{translate text='Locked?' isAdminFacing=true}</th>
+					{/if}
 					{foreach from=$structure item=property key=id}
 						{if (!isset($property.hideInLists) || $property.hideInLists == false) && $property.type != 'section'}
 						<th><span {if !empty($property.description)}title='{$property.description}'{/if}>{translate text=$property.label isAdminFacing=true}</span></th>
@@ -103,6 +106,9 @@
 					<tr class='{cycle values="odd,even"} {if !empty($dataItem->class)}{$dataItem->class}{/if}'>
 						{if $canCompare || $canBatchUpdate || $canExportToCSV || $canBatchDelete}
 							<td><input type="checkbox" class="selectedObject" name="selectedObject[{$id}]" aria-label="Select Item {$id}"> </td>
+						{/if}
+						{if $hasRecordLocking && count($lockedRecords) > 0}
+							<td>{if in_array($id,$lockedRecords)}Yes{else}No{/if}</td>
 						{/if}
 						{foreach from=$structure item=property}
 							{if (!isset($property.hideInLists) || $property.hideInLists == false) && $property.type != 'section'}
@@ -250,7 +256,7 @@
 			<button type='submit' value='compare' id='compareButton' class="btn btn-default" disabled onclick="$('#objectAction').val('compare');return AspenDiscovery.Admin.validateCompare();">{translate text='Compare' isAdminFacing=true}</button>
 		</div>
 	{/if}
-	{if !empty($canBatchUpdate)}
+	{if !empty($canBatchUpdate) && !($hasRecordLocking && count($lockedRecords) > 0 && !$userCanChangeRecordLocks)}
 		<div class="btn-group">
 			<button type='submit' value='batchUpdate' class="btn btn-default" onclick="return AspenDiscovery.Admin.showBatchUpdateFieldForm('{$module}', '{$toolName}', 'selected')">{translate text='Batch Update Selected' isAdminFacing=true}</button>
 			<button type='submit' value='batchUpdate' class="btn btn-default" onclick="return AspenDiscovery.Admin.showBatchUpdateFieldForm('{$module}', '{$toolName}', 'all')">{translate text='Batch Update All' isAdminFacing=true}</button>

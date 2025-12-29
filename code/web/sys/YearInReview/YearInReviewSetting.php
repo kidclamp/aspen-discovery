@@ -32,6 +32,8 @@ class YearInReviewSetting extends DataObject {
 		}
 
 		$libraryList = Library::getLibraryList(!UserAccount::userHasPermission('Administer All System Messages'));
+		$current_year = date('Y');
+		$last_year = $current_year - 1;
 		$structure = [
 			'id' => [
 				'property' => 'id',
@@ -50,7 +52,8 @@ class YearInReviewSetting extends DataObject {
 				'type' => 'enum',
 				'label' => 'Year',
 				'values' => [
-					2024 => '2024'
+					$last_year => $last_year,
+					$current_year => $current_year
 				],
 				'description' => 'The year for the Year in review',
 			],
@@ -61,7 +64,9 @@ class YearInReviewSetting extends DataObject {
 				'label' => 'Style',
 				'values' => [
 					'0' => 'Modern',
-					'1' => 'Festive'
+					'1' => 'Festive',
+					'2' => 'Holiday Wrapping',
+					'3' => 'Folk',
 				],
 				'description' => 'The style for the Year in review',
 			],
@@ -339,7 +344,11 @@ class YearInReviewSetting extends DataObject {
 			//Get the background image for the slide
 			$backgroundImageFile = ROOT_DIR . '/year_in_review/images/' . $slideInfo->background;
 			$backgroundImageFile = realpath($backgroundImageFile);
-			$backgroundImage = imagecreatefrompng($backgroundImageFile);
+			if (str_ends_with($backgroundImageFile, '.png')) {
+				$backgroundImage = imagecreatefrompng($backgroundImageFile);
+			}elseif (str_ends_with($backgroundImageFile, '.gif')) {
+				$backgroundImage = imagecreatefromgif($backgroundImageFile);
+			}
 			$backgroundImageInfo = getimagesize($backgroundImageFile);
 			$backgroundWidth = $backgroundImageInfo[0];
 			$backgroundHeight = $backgroundImageInfo[1];
@@ -356,6 +365,7 @@ class YearInReviewSetting extends DataObject {
 
 			$white = imagecolorallocate($slideCanvas, 255, 255, 255);
 			$black = imagecolorallocate($slideCanvas, 0, 0, 0);
+			$green = imagecolorallocate($slideCanvas, 53, 114, 72); // #357248
 
 			//Add overlay text to the image
 			foreach ($slideInfo->overlay_text as $overlayText) {
@@ -387,6 +397,8 @@ class YearInReviewSetting extends DataObject {
 
 				if ($overlayText->color == 'white') {
 					$color = $white;
+				}elseif ($overlayText->color == 'green') {
+					$color = $green;	
 				}else{
 					$color = $black;
 				}
@@ -469,7 +481,11 @@ class YearInReviewSetting extends DataObject {
 			}
 
 			//Output the image to the browser
-			imagepng($slideCanvas);
+			if (str_ends_with($backgroundImageFile, '.png')) {
+				imagepng($slideCanvas);
+			}elseif (str_ends_with($backgroundImageFile, '.gif')) {
+				imagegif($slideCanvas);
+			}
 			imagedestroy($slideCanvas);
 			$gotImage = true;
 		}

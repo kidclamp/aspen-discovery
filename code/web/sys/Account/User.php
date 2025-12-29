@@ -200,6 +200,7 @@ class User extends DataObject {
 			'hooplaCheckOutConfirmation',
 			'initialReadingHistoryLoaded',
 			'forceReadingHistoryLoad',
+			'readingHistoryImportStartedAt',
 			'updateMessageIsError',
 			'rememberHoldPickupLocation',
 			'materialsRequestSendEmailOnAssign',
@@ -266,13 +267,12 @@ class User extends DataObject {
 	protected ?CatalogConnection $_catalogDriver = null;
 
 	/**
-	 * Get a connection to the catalog for the user
+	 * Get a connection to the catalog for the user.
 	 *
 	 * @return null|CatalogConnection
 	 */
 	function getCatalogDriver(): ?CatalogConnection {
 		if ($this->_catalogDriver == null) {
-			//Based off the source of the user, get the AccountProfile
 			$accountProfile = $this->getAccountProfile();
 			if ($accountProfile) {
 				$catalogDriver = trim($accountProfile->driver);
@@ -923,11 +923,19 @@ class User extends DataObject {
 						return false;
 					}
 				} elseif ($source == 'hoopla') {
-					return array_key_exists('Hoopla', $enabledModules) && $userHomeLibrary->hooplaLibraryID > 0;
+					return array_key_exists('Hoopla', $enabledModules) && $userHomeLibrary->getHooplaLibraryID() > 0;
 				} elseif ($source == 'hoopla_flex') {
+					if (!array_key_exists('Hoopla', $enabledModules) || $userHomeLibrary->getHooplaLibraryID() <= 0) {
+						return false;
+					}
+					$primaryHooplaSetting = $userHomeLibrary->getPrimaryHooplaSetting();
+					if ($primaryHooplaSetting != null) {
+						return $primaryHooplaSetting->hooplaFlexEnabled;
+					}
+					// Legacy Hoopla v1 installs determine Flex availability via the Hoopla scope.
 					$libraryHooplaScope = $userHomeLibrary->getHooplaScope();
-					$isFlexAvilable = $libraryHooplaScope ? $libraryHooplaScope->includeFlex : false;
-					return array_key_exists('Hoopla', $enabledModules) && $userHomeLibrary->hooplaLibraryID > 0 && $isFlexAvilable;
+					$isFlexAvailable = $libraryHooplaScope ? $libraryHooplaScope->includeFlex : false;
+					return $isFlexAvailable;
 				} elseif ($source == 'cloud_library') {
 					return array_key_exists('Cloud Library', $enabledModules) && ($userHomeLibrary->cloudLibraryScope > 0);
 				} elseif ($source == 'axis360') {
@@ -3166,6 +3174,8 @@ class User extends DataObject {
 					'inAttribute' => true
 				]),
 				'totalPaid' => StringUtils::formatCurrency($userPayment->totalPaid),
+				'paymentType' => $userPayment->paymentType,
+				'stripeReceiptUrl' => $userPayment->stripeReceiptUrl,
 			];
 		}
 
@@ -3176,14 +3186,14 @@ class User extends DataObject {
 		return $paymentHistory;
 	}
 
-	public function getReadingHistory($page = 1, $recordsPerPage = 20, $sortOption = "checkedOut", $filter = "", $forExport = false) {
+	public function getReadingHistory(int $page = 1, int $recordsPerPage = 20, string $sortOption = "checkedOut", string $filter = "", bool $forExport = false): array {
 		if ($this->isReadingHistoryEnabled()) {
 			return $this->getCatalogDriver()->getReadingHistory($this, $page, $recordsPerPage, $sortOption, $filter, $forExport);
 		} else {
 			return [
 				'success' => false,
 				'message' => translate([
-					'text' => 'Reading History Functionality is not available',
+					'text' => 'Reading History functionality is not available for this catalog.',
 					'isPublicFacing' => true,
 				]),
 			];
@@ -3230,22 +3240,7 @@ class User extends DataObject {
 		}
 	}
 
-	public function deleteReadingHistoryEntryByTitleAuthor($title, $author) {
-		if ($this->isReadingHistoryEnabled()) {
-			$catalogDriver = $this->getCatalogDriver();
-			return $catalogDriver->deleteReadingHistoryEntryByTitleAuthor($this, $title, $author);
-		} else {
-			return [
-				'success' => false,
-				'message' => translate([
-					'text' => 'Reading History Functionality is not available',
-					'isPublicFacing' => true,
-				]),
-			];
-		}
-	}
-
-	public function updateReadingHistoryBasedOnCurrentCheckouts($isNightlyUpdate) {
+	public function updateReadingHistoryBasedOnCurrentCheckouts(bool $isNightlyUpdate): array {
 		if ($this->isReadingHistoryEnabled()) {
 			$catalogDriver = $this->getCatalogDriver();
 			return $catalogDriver->updateReadingHistoryBasedOnCurrentCheckouts($this, $isNightlyUpdate);
@@ -3560,7 +3555,14 @@ class User extends DataObject {
 				$yearEnd = strtotime(($year + 1) . '-01-01');
 				$readingHistoryDB->whereAdd("checkOutDate >= $yearStart");
 				$readingHistoryDB->whereAdd("checkOutDate < $yearEnd");
-				$readingHistoryDB->groupBy('groupedWorkPermanentId, title, author');
+				// Group by groupedWorkPermanentId to consolidate entries with the same work
+				// but different title/author punctuation variations. For NULL permanent IDs,
+				// we need to also group by title and author to prevent unrelated items from merging.
+				$readingHistoryDB->groupBy([
+					'groupedWorkPermanentId',
+					'CASE WHEN groupedWorkPermanentId IS NULL THEN title ELSE NULL END',
+					'CASE WHEN groupedWorkPermanentId IS NULL THEN author ELSE NULL END'
+				]);
 				return $readingHistoryDB->count();
 			}
 		}
@@ -3741,7 +3743,14 @@ class User extends DataObject {
 					$readingHistoryDB = new ReadingHistoryEntry();
 					$readingHistoryDB->userId = $this->id;
 					$readingHistoryDB->whereAdd('deleted = 0');
-					$readingHistoryDB->groupBy('groupedWorkPermanentId, title, author');
+					// Group by groupedWorkPermanentId to consolidate entries with the same work
+					// but different title/author punctuation variations. For NULL permanent IDs,
+					// we need to also group by title and author to prevent unrelated items from merging.
+					$readingHistoryDB->groupBy([
+						'groupedWorkPermanentId',
+						'CASE WHEN groupedWorkPermanentId IS NULL THEN title ELSE NULL END',
+						'CASE WHEN groupedWorkPermanentId IS NULL THEN author ELSE NULL END'
+					]);
 					$this->_readingHistorySize = $readingHistoryDB->count();
 					$timer->logTime("Updated reading history size");
 				} else {
@@ -3943,7 +3952,18 @@ class User extends DataObject {
 		return $overDriveDriver->getOptions($this);
 	}
 
-	function completeFinePayment(UserPayment $payment) {
+	function completeFinePayment(UserPayment $payment): array {
+		if (
+			$payment->completed ||
+			$payment->cancelled ||
+			$payment->error
+		){
+			return [
+				'success' => false,
+				'message' => 'This payment has already been processed',
+			];
+		}
+
 		$result = $this->getCatalogDriver()->completeFinePayment($this, $payment);
 		if ($result['success']) {
 			$payment->completed = 1;
@@ -4273,6 +4293,7 @@ class User extends DataObject {
 		$sections['system_admin']->addAction(new AdminAction('System Variables', 'Settings for Aspen Discovery that apply to all libraries on this installation.', '/Admin/SystemVariables'), 'Administer System Variables');
 		$sections['system_admin']->addAction(new AdminAction('Object Restorations', 'Restore soft-deleted objects from the recycle bin.', '/Admin/ObjectRestorations'), 'Administer Object Restoration');
 		$sections['system_admin']->addAction(new AdminAction('Manually Run Cron', 'Manually Start Cron Processes.', '/Admin/CronRunner'), 'Manually Run Cron Processes');
+		$sections['system_admin']->addAction(new AdminAction('Consolidate Reading History', 'Consolidate Reading History Entries to minimize database size.', '/Admin/ConsolidateReadingHistory'), 'Perform System Maintenance');
 
 		$sections['system_reports'] = new AdminSection('System Reports');
 		$sections['system_reports']->addAction(new AdminAction('Site Status', 'View Status of Aspen Discovery.', '/Admin/SiteStatus'), 'View System Reports');
@@ -4487,6 +4508,15 @@ class User extends DataObject {
 			'Administer All Collection Spotlights',
 			'Administer Library Collection Spotlights',
 		]);
+		$heroSliderAction = new AdminAction('Hero Sliders', 'Define hero sliders that can be used on websites or digital signage.', '/Admin/HeroSliderLocations');
+		$sections['local_enrichment']->addAction($heroSliderAction, [
+			'Administer All Hero Sliders',
+			'Administer Library Hero Sliders',
+		]);
+		$heroSliderAction->addSubAction(new AdminAction('Hero Slider Playlists', 'Define playlists of images for hero sliders.', '/Admin/HeroSliderPlaylists'), [
+			'Administer All Hero Sliders',
+			'Administer Library Hero Sliders',
+		]);
 		$sections['local_enrichment']->addAction(new AdminAction('JavaScript Snippets', 'JavaScript Snippets to be added to the site when pages are rendered.', '/Admin/JavaScriptSnippets'), [
 			'Administer All JavaScript Snippets',
 			'Administer Library JavaScript Snippets',
@@ -4513,6 +4543,8 @@ class User extends DataObject {
 		$sections['third_party_enrichment']->addAction(new AdminAction('DP.LA Settings', 'Define settings for DP.LA integration.', '/Enrichment/DPLASettings'), 'Administer Third Party Enrichment API Keys');
 		$sections['third_party_enrichment']->addAction(new AdminAction('Google API Settings', 'Define settings for integrating Google APIs within Aspen Discovery.', '/Enrichment/GoogleApiSettings'), 'Administer Third Party Enrichment API Keys');
 		$sections['third_party_enrichment']->addAction(new AdminAction('LibKey Settings', 'Administer LibKey Settings', '/Admin/LibKeySettings'), 'Administer LibKey Settings');
+		$sections['third_party_enrichment']->addAction(new AdminAction('Loral Settings', 'Define settings for Loral integration.', '/Enrichment/LoralSettings'), 'Administer Loral');
+		$sections['third_party_enrichment']->addAction(new AdminAction('MessageBee Settings', 'Define settings for integrating MessageBee Card Registration within Aspen Discovery.', '/Enrichment/MessageBeeSettings'), 'Administer MessageBee Keys');
 		$nytSettingsAction = new AdminAction('New York Times Settings', 'Define settings for integrating New York Times Content within Aspen Discovery.', '/Enrichment/NewYorkTimesSettings');
 		$nytListsAction = new AdminAction('New York Times Lists', 'View Lists from the New York Times and manually refresh content.', '/Enrichment/NYTLists');
 		if ($sections['third_party_enrichment']->addAction($nytSettingsAction, 'Administer Third Party Enrichment API Keys')) {
@@ -4849,7 +4881,7 @@ class User extends DataObject {
 			$sections['events']->addAction(new AdminAction('Communico - Attend Settings', 'Define collections to be loaded into Aspen Discovery.', '/Events/CommunicoSettings'), 'Administer Communico Settings');
 			$sections['events']->addAction(new AdminAction('Library Market - Calendar Settings', 'Define collections to be loaded into Aspen Discovery.', '/Events/LMLibraryCalendarSettings'), 'Administer LibraryMarket LibraryCalendar Settings');
 			$sections['events']->addAction(new AdminAction('Springshare - LibCal Settings', 'Define collections to be loaded into Aspen Discovery.', '/Events/SpringshareLibCalSettings'), 'Administer Springshare LibCal Settings');
-			$sections['events']->addAction(new AdminAction('Calendar Display Settings', 'Define display settings for event calendar.', '/Events/CalendarDisplaySettings'), 'Print Calendars with Header Images');
+			$sections['events']->addAction(new AdminAction('Calendar Display Settings', 'Define display settings for event calendar.', '/Events/CalendarDisplaySettings'), 'Print Calendars with Header Images and Footer');
 			$sections['events']->addAction(new AdminAction('Event Facet Settings', 'Define facets for event searches.', '/Events/EventsFacets'), 'Administer Events Facet Settings');
 			$sections['events']->addAction(new AdminAction('Indexing Log', 'View the indexing log for Events.', '/Events/IndexingLog'), [
 				'View System Reports',
@@ -5950,6 +5982,9 @@ class User extends DataObject {
 
 		if ($result['success']) {
 			$format = '';
+			$itemData = $result['itemData'] ?? [];
+			$itemIdFromResult = $itemData['itemId'] ?? null;
+			$itemBarcodeFromResult = $itemData['barcode'] ?? null;
 			//Get the item for the barcode
 			/** @var SearchObject_AbstractGroupedWorkSearcher $searcher */
 			$searcher = SearchObjectFactory::initSearchObject();
@@ -5960,7 +5995,7 @@ class User extends DataObject {
 				// Get all the related records, use for covers since we don't need actions
 				foreach ($groupedWorkDriver->getRelatedRecords(true) as $record) {
 					foreach ($record->getItems() as $item) {
-						if ($item->itemId == $result['itemData']['itemId'] || $item->itemId == $result['itemData']['barcode']) {
+						if (($itemIdFromResult && $item->itemId == $itemIdFromResult) || ($itemBarcodeFromResult && $item->itemId == $itemBarcodeFromResult)) {
 							$format = $record->getFormat();
 							break;
 						}
@@ -5972,8 +6007,8 @@ class User extends DataObject {
 			require_once ROOT_DIR . '/sys/AspenLiDA/SelfCheckCompletionMessage.php';
 			$selfCheckCompletionMessage = new SelfCheckCompletionMessage();
 			$escapedFormat = $selfCheckCompletionMessage->escape($format);
-			$escapedOwningLocationCode = $selfCheckCompletionMessage->escape($result['itemData']['owningLocationCode']);
-			$escapedCheckoutLocationCode = $selfCheckCompletionMessage->escape($result['itemData']['checkoutLocationCode']);
+			$escapedOwningLocationCode = $selfCheckCompletionMessage->escape($itemData['owningLocationCode'] ?? '');
+			$escapedCheckoutLocationCode = $selfCheckCompletionMessage->escape($itemData['checkoutLocationCode'] ?? '');
 			$selfCheckCompletionMessage->whereAdd("$escapedFormat REGEXP formats");
 			$selfCheckCompletionMessage->whereAdd("$escapedOwningLocationCode REGEXP owningLocations");
 			$selfCheckCompletionMessage->whereAdd("$escapedCheckoutLocationCode REGEXP checkoutLocations");
@@ -6328,6 +6363,7 @@ class User extends DataObject {
 				$userYearInReview = new UserYearInReview();
 				$userYearInReview->userId = $this->id;
 				$userYearInReview->wrappedActive = true;
+				$userYearInReview->orderBy('id DESC');
 				if ($userYearInReview->find(true)) {
 					$this->_yearInReviewResults = $userYearInReview;
 					$yearInReviewSetting = new YearInReviewSetting();

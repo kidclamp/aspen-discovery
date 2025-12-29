@@ -396,7 +396,7 @@ class SystemAPI extends AbstractAPI {
 		$communityEngagementUpdates = getCommunityEngagementUpdates();
 		require_once ROOT_DIR . '/sys/DBMaintenance/talpa_updates.php';
 		$talpaUpdates = getTalpaUpdates();
-<<<<<<< HEAD
+
 		require_once ROOT_DIR . '/sys/DBMaintenance/aspen_mobile_updates.php';
 		$aspenMobileUpdates = getAspenMobileUpdates();
 		require_once ROOT_DIR . '/sys/DBMaintenance/hoopla_version2_updates.php';
